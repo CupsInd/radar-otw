@@ -18,7 +18,8 @@ Dokumen ini adalah *Single Source of Context* untuk proyek **RadarOTW**.
   - [x] Aplikasi web lengkap: Peta terpadu Dark Mode, RainViewer LIVE + Nowcast +30 mnt, Timeline Slider gaya Windy.com (Play/Pause, kapsul kuning mengambang, titik LIVE, legenda dBZ tipis), Badge `Scan: HH:MM WIB — X mnt lalu` + auto-refresh tiap 1 menit, Bookmark dinamis (`hit_count` auto-rank + pin/hapus), 3 cara cek rute baru (ketik alamat/paste link Google Maps, tap/tahan peta → "Cek Jalur ke Sini", Web Share Target PWA), RGBA → dBZ pixel reader, Verdict Card + rute berwarna per segmen + Voice Briefing `id-ID`.
   - [x] Push source code ke GitHub (`https://github.com/CupsInd/radar-otw`).
   - [x] Proyek Vercel `radar-otw` dibuat + Environment Variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`) terpasang untuk Production, Preview, dan Development.
-  - [ ] Hubungkan proyek Vercel `radar-otw` ke repo GitHub `CupsInd/radar-otw` (1 klik di Vercel Dashboard → Settings → Git) agar auto-deploy langsung ke `https://radar-otw.vercel.app`.
+  - [x] **Production Deploy LIVE & Terverifikasi `HTTP 200 OK`** di `https://radar-otw.vercel.app` (Deployment `dpl_FnEd34FB68wtJcyTRBUon7XFiNtL`, commit `3047e6f`).
+  - [ ] (Opsional) Hubungkan Vercel GitHub App di `https://vercel.com/cups-ind/radar-otw/settings/git` agar setiap `git push` otomatis auto-deploy.
   - [ ] (Opsional) Deploy Edge Function `supabase/functions/poll-radar/index.ts` untuk smart polling histori 24/7.
 
 ---
