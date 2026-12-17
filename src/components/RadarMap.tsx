@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Crosshair, Navigation, X } from 'lucide-react';
+import { Crosshair, Layers, Navigation, X } from 'lucide-react';
 import { buildRadarTileUrl } from '@/lib/rainviewer';
 import { reverseGeocode } from '@/lib/routing';
+import { fetchViewportRainGrid, renderRainGridToDataUrl } from '@/lib/weather';
 import type { LatLng, RadarFrame, RouteAnalysis, RouteData } from '@/lib/types';
 
 interface RadarMapProps {
@@ -40,6 +41,8 @@ export default function RadarMap({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const radarLayerRef = useRef<L.TileLayer | null>(null);
+  const meshLayerRef = useRef<L.ImageOverlay | null>(null);
+  const meshTimerRef = useRef<number | null>(null);
   const originMarkerRef = useRef<L.CircleMarker | null>(null);
   const originPulseRef = useRef<L.CircleMarker | null>(null);
   const destMarkerRef = useRef<L.CircleMarker | null>(null);
@@ -49,6 +52,7 @@ export default function RadarMap({
   const hasCenteredOnceRef = useRef(false);
 
   const [droppedPin, setDroppedPin] = useState<DroppedPin | null>(null);
+  const [showHybridMesh, setShowHybridMesh] = useState(true);
 
   // Initialize Leaflet map once
   useEffect(() => {
@@ -206,6 +210,75 @@ export default function RadarMap({
     };
   }, [radarHost, activeFrame]);
 
+  // Live Open-Meteo visual rain mesh overlay (fills RainViewer blind spots like Surabaya-Sidoarjo-Malang)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const isNearLive = !activeFrame || activeFrame.isLive || activeFrame.offsetMinutes >= -10;
+
+    if (!showHybridMesh || !isNearLive) {
+      if (meshLayerRef.current && map.hasLayer(meshLayerRef.current)) {
+        map.removeLayer(meshLayerRef.current);
+        meshLayerRef.current = null;
+      }
+      return;
+    }
+
+    let cancelled = false;
+
+    const refreshMesh = async () => {
+      const b = map.getBounds();
+      const grid = await fetchViewportRainGrid({
+        south: b.getSouth(),
+        north: b.getNorth(),
+        west: b.getWest(),
+        east: b.getEast(),
+      });
+      if (cancelled || !grid) return;
+
+      const dataUrl = renderRainGridToDataUrl(grid);
+      if (!dataUrl || cancelled) return;
+
+      const nextOverlay = L.imageOverlay(
+        dataUrl,
+        [
+          [grid.south, grid.west],
+          [grid.north, grid.east],
+        ],
+        {
+          opacity: 0.58,
+          zIndex: 185,
+          interactive: false,
+          className: 'hybrid-rain-mesh',
+        }
+      );
+
+      nextOverlay.addTo(map);
+      const prev = meshLayerRef.current;
+      meshLayerRef.current = nextOverlay;
+      if (prev && map.hasLayer(prev)) {
+        map.removeLayer(prev);
+      }
+    };
+
+    const scheduleRefresh = () => {
+      if (meshTimerRef.current) window.clearTimeout(meshTimerRef.current);
+      meshTimerRef.current = window.setTimeout(() => {
+        void refreshMesh();
+      }, 450);
+    };
+
+    scheduleRefresh();
+    map.on('moveend zoomend', scheduleRefresh);
+
+    return () => {
+      cancelled = true;
+      map.off('moveend zoomend', scheduleRefresh);
+      if (meshTimerRef.current) window.clearTimeout(meshTimerRef.current);
+    };
+  }, [showHybridMesh, activeFrame]);
+
   // Draw segmented route polylines colored by dBZ
   useEffect(() => {
     const map = mapRef.current;
@@ -311,8 +384,22 @@ export default function RadarMap({
     <div className="map-shell">
       <div ref={containerRef} className="leaflet-canvas" aria-label="Peta Radar Cuaca RadarOTW" />
 
-      {/* Right-edge floating locate button */}
+      {/* Right-edge floating controls: Hybrid Rain Mesh toggle + Locate-Me */}
       <div className="map-side-controls">
+        <button
+          id="btn-toggle-hybrid-mesh"
+          type="button"
+          className={`icon-fab ${showHybridMesh ? 'is-active-fab' : ''}`}
+          onClick={() => setShowHybridMesh((v) => !v)}
+          title={
+            showHybridMesh
+              ? 'Mode Hybrid Aktif (RainViewer + Open-Meteo Jatim/ID) — klik untuk Radar saja'
+              : 'Mode Radar RainViewer saja — klik untuk aktifkan Hybrid'
+          }
+          aria-label="Toggle layer hujan Hybrid"
+        >
+          <Layers size={18} />
+        </button>
         <button
           id="btn-locate-me"
           type="button"

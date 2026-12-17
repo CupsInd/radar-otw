@@ -78,6 +78,11 @@ body {
   filter: saturate(1.4) contrast(1.18);
 }
 
+.hybrid-rain-mesh {
+  filter: blur(6px);
+  pointer-events: none;
+}
+
 .map-loading-screen {
   width: 100vw;
   height: 100dvh;
@@ -148,6 +153,11 @@ body {
 
 .icon-fab.is-spinning svg {
   animation: spin 1s linear infinite;
+  color: var(--accent-sky);
+}
+
+.icon-fab.is-active-fab {
+  border-color: rgba(56, 189, 248, 0.55);
   color: var(--accent-sky);
 }
 
