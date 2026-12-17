@@ -19,7 +19,7 @@ Dokumen ini adalah *Single Source of Context* untuk proyek **RadarOTW**.
   - [x] Push source code ke GitHub (`https://github.com/CupsInd/radar-otw`).
   - [x] Proyek Vercel `radar-otw` dibuat + Environment Variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`) terpasang untuk Production, Preview, dan Development.
   - [x] **Production Deploy LIVE & Terverifikasi `HTTP 200 OK`** di `https://radar-otw.vercel.app` (Deployment `dpl_FnEd34FB68wtJcyTRBUon7XFiNtL`, commit `3047e6f`).
-  - [ ] (Opsional) Hubungkan Vercel GitHub App di `https://vercel.com/cups-ind/radar-otw/settings/git` agar setiap `git push` otomatis auto-deploy.
+  - [x] Vercel GitHub Auto-Deploy terhubung ke `CupsInd/radar-otw` (branch `main`).
   - [ ] (Opsional) Deploy Edge Function `supabase/functions/poll-radar/index.ts` untuk smart polling histori 24/7.
 
 ---
