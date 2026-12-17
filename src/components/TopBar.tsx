@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { formatWibTime, minutesAgo } from '@/lib/rainviewer';
 import { isGoogleMapsLink, searchAddressNominatim } from '@/lib/routing';
-import type { BmkgAlert, BookmarkItem, GeocodeResult } from '@/lib/types';
+import type { BmkgAlert, BookmarkItem, CurrentWeather, GeocodeResult } from '@/lib/types';
 
 interface TopBarProps {
   liveTime: number | null;
@@ -25,6 +25,7 @@ interface TopBarProps {
   bookmarks: BookmarkItem[];
   bookmarkSource: 'supabase' | 'local';
   bmkgAlerts: BmkgAlert[];
+  currentWeather: CurrentWeather | null;
   onRefreshRadar: () => void;
   onSubmitSearchText: (rawInput: string) => void;
   onSelectGeocode: (result: GeocodeResult) => void;
@@ -41,6 +42,7 @@ export default function TopBar({
   bookmarks,
   bookmarkSource,
   bmkgAlerts,
+  currentWeather,
   onRefreshRadar,
   onSubmitSearchText,
   onSelectGeocode,
@@ -113,7 +115,7 @@ export default function TopBar({
 
   return (
     <header className="top-hud" ref={wrapperRef}>
-      {/* Row 1: Badge "Update Terakhir" (kiri atas) + BMKG Alert Pill */}
+      {/* Row 1: Badge "Update Terakhir" (kiri atas) + Live Weather Pill + BMKG Alert Pill */}
       <div className="top-status-row">
         <button
           id="badge-last-scan"
@@ -126,6 +128,21 @@ export default function TopBar({
           <span className="scan-badge-text">{scanLabel}</span>
           <RefreshCw size={12} className={isRefreshingRadar ? 'spin-icon' : ''} />
         </button>
+
+        {currentWeather && (
+          <div
+            id="badge-current-weather"
+            className={`weather-pill ${currentWeather.isRainy ? 'is-rainy' : ''}`}
+            title={`Kelembapan ${currentWeather.humidity}% · Angin ${currentWeather.windKmh} km/j`}
+          >
+            <span>{currentWeather.emoji}</span>
+            <strong>{currentWeather.tempC}°C</strong>
+            <span>{currentWeather.label}</span>
+            {currentWeather.precipitationMm > 0 && (
+              <span className="weather-mm">{currentWeather.precipitationMm} mm</span>
+            )}
+          </div>
+        )}
 
         {bmkgAlerts.length > 0 && (
           <button

@@ -15,9 +15,11 @@ import {
 import { analyzeRouteWeather } from '@/lib/dbz';
 import { fetchRadarTimeline } from '@/lib/rainviewer';
 import { fetchOsrmRoute, resolveGoogleMapsInput } from '@/lib/routing';
+import { fetchCurrentWeather } from '@/lib/weather';
 import type {
   BmkgAlert,
   BookmarkItem,
+  CurrentWeather,
   GeocodeResult,
   LatLng,
   RadarTimelineData,
@@ -58,6 +60,7 @@ export default function RadarOtwApp() {
   const [bookmarks, setBookmarks] = useState<BookmarkItem[]>([]);
   const [bookmarkSource, setBookmarkSource] = useState<'supabase' | 'local'>('local');
   const [bmkgAlerts, setBmkgAlerts] = useState<BmkgAlert[]>([]);
+  const [currentWeather, setCurrentWeather] = useState<CurrentWeather | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const lastLiveTimeRef = useRef<number | null>(null);
@@ -169,6 +172,17 @@ export default function RadarOtwApp() {
       })
       .catch(() => undefined);
   }, []);
+
+  // 4b. Fetch live current weather (Open-Meteo, Rp 0) for current origin
+  useEffect(() => {
+    let active = true;
+    void fetchCurrentWeather(origin).then((w) => {
+      if (active && w) setCurrentWeather(w);
+    });
+    return () => {
+      active = false;
+    };
+  }, [origin]);
 
   // 5. Timeline Play/Pause animation loop
   useEffect(() => {
@@ -329,7 +343,7 @@ export default function RadarOtwApp() {
         onSelectMapDestination={(dest) => void checkRouteToDestination(dest)}
       />
 
-      {/* Top HUD: Update Terakhir Badge + Search/Gmaps Link + Dynamic Bookmarks */}
+      {/* Top HUD: Update Terakhir Badge + Live Weather + Search/Gmaps Link + Dynamic Bookmarks */}
       <TopBar
         liveTime={timeline?.liveTime ?? null}
         nowMs={nowMs}
@@ -338,7 +352,13 @@ export default function RadarOtwApp() {
         bookmarks={bookmarks}
         bookmarkSource={bookmarkSource}
         bmkgAlerts={bmkgAlerts}
-        onRefreshRadar={() => void refreshRadar(false)}
+        currentWeather={currentWeather}
+        onRefreshRadar={() => {
+          void refreshRadar(false);
+          void fetchCurrentWeather(origin).then((w) => {
+            if (w) setCurrentWeather(w);
+          });
+        }}
         onSubmitSearchText={(text) => void handleSubmitSearchText(text)}
         onSelectGeocode={(res: GeocodeResult) => void checkRouteToDestination(res)}
         onSelectBookmark={(bm) =>

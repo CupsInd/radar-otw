@@ -76,3 +76,14 @@ export interface GeocodeResult {
   lat: number;
   lng: number;
 }
+
+export interface CurrentWeather {
+  tempC: number;
+  humidity: number;
+  precipitationMm: number;
+  windKmh: number;
+  weatherCode: number;
+  label: string;
+  emoji: string;
+  isRainy: boolean;
+}

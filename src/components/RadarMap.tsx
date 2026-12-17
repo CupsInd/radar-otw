@@ -56,7 +56,7 @@ export default function RadarMap({
 
     const map = L.map(containerRef.current, {
       center: [origin.lat, origin.lng],
-      zoom: 12,
+      zoom: 9,
       zoomControl: false,
       attributionControl: false,
       minZoom: 5,
@@ -170,7 +170,7 @@ export default function RadarMap({
     }
 
     if (!hasCenteredOnceRef.current && !route) {
-      map.setView([origin.lat, origin.lng], 12, { animate: true });
+      map.setView([origin.lat, origin.lng], 9, { animate: true });
       hasCenteredOnceRef.current = true;
     }
   }, [origin, route]);
@@ -182,11 +182,12 @@ export default function RadarMap({
 
     const tileUrl = buildRadarTileUrl(radarHost, activeFrame.path);
     const nextLayer = L.tileLayer(tileUrl, {
-      opacity: 0.72,
+      opacity: 0.85,
       zIndex: 200,
       maxNativeZoom: 7,
       maxZoom: 18,
       crossOrigin: 'anonymous',
+      className: 'radar-rain-tiles',
     });
 
     nextLayer.addTo(map);

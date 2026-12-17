@@ -74,6 +74,10 @@ body {
   filter: invert(100%) hue-rotate(180deg) brightness(86%) contrast(96%) saturate(75%);
 }
 
+.radar-rain-tiles {
+  filter: saturate(1.4) contrast(1.18);
+}
+
 .map-loading-screen {
   width: 100vw;
   height: 100dvh;
@@ -312,6 +316,34 @@ body {
   font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.weather-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.weather-pill.is-rainy {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(14, 165, 233, 0.18);
+  color: #e0f2fe;
+}
+
+.weather-mm {
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  color: var(--accent-sky);
 }
 
 .search-bar {
