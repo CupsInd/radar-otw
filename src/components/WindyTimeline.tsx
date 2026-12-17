@@ -105,14 +105,19 @@ export default function WindyTimeline({
           {/* Track axis labels */}
           <div className="windy-axis-labels">
             <span>{frames[0].offsetMinutes} mnt</span>
+            {frames[maxIdx].offsetMinutes > 0 && (
+              <span
+                className="windy-axis-live"
+                style={{ left: `${livePercent}%` }}
+                onClick={() => onChangeIndex(liveIndex)}
+              >
+                LIVE
+              </span>
+            )}
             <span
-              className="windy-axis-live"
-              style={{ left: `${livePercent}%` }}
-              onClick={() => onChangeIndex(liveIndex)}
+              className={frames[maxIdx].offsetMinutes <= 0 ? 'windy-axis-live-right' : undefined}
+              onClick={frames[maxIdx].offsetMinutes <= 0 ? () => onChangeIndex(liveIndex) : undefined}
             >
-              LIVE
-            </span>
-            <span>
               {frames[maxIdx].offsetMinutes > 0
                 ? `+${frames[maxIdx].offsetMinutes} mnt`
                 : 'LIVE'}

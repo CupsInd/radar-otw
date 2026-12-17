@@ -63,16 +63,16 @@ export default function RadarMap({
       maxZoom: 18,
     });
 
-    // CartoDB Dark Matter basemap (Rp 0)
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd',
+    // OpenStreetMap basemap styled into Dark Mode via CSS filter (Rp 0, tanpa API key)
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
+      className: 'basemap-dark-tiles',
     }).addTo(map);
 
     // Compact attribution bottom-right above timeline
     L.control
       .attribution({ position: 'topright', prefix: false })
-      .addAttribution('© OSM · CartoDB · RainViewer')
+      .addAttribution('© OpenStreetMap · RainViewer')
       .addTo(map);
 
     routeGroupRef.current = L.layerGroup().addTo(map);
@@ -184,7 +184,7 @@ export default function RadarMap({
     const nextLayer = L.tileLayer(tileUrl, {
       opacity: 0.72,
       zIndex: 200,
-      maxNativeZoom: 12,
+      maxNativeZoom: 7,
       maxZoom: 18,
       crossOrigin: 'anonymous',
     });

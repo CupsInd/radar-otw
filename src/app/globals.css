@@ -70,6 +70,10 @@ body {
   background: var(--bg-deep);
 }
 
+.basemap-dark-tiles {
+  filter: invert(100%) hue-rotate(180deg) brightness(86%) contrast(96%) saturate(75%);
+}
+
 .map-loading-screen {
   width: 100vw;
   height: 100dvh;
@@ -1019,6 +1023,12 @@ body {
 .windy-axis-live {
   position: absolute;
   transform: translateX(-50%);
+  color: var(--accent-green);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.windy-axis-live-right {
   color: var(--accent-green);
   font-weight: 700;
   cursor: pointer;
