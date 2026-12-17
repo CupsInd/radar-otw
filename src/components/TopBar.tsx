@@ -352,6 +352,14 @@ export default function TopBar({
               <X size={16} />
             </button>
           </div>
+          <a
+            href="https://stamet-juanda.bmkg.go.id/radar/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bmkg-radar-shortcut"
+          >
+            Buka Radar CMAX BMKG Juanda ↗
+          </a>
           <ul className="bmkg-list">
             {bmkgAlerts.map((alert, idx) => (
               <li key={idx} className="bmkg-item">

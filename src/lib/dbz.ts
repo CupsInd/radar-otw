@@ -1,4 +1,5 @@
 import { buildSingleRadarTileUrl, formatWibTime } from './rainviewer';
+import { fetchRouteWeatherPoints } from './weather';
 import type { RadarFrame, RouteAnalysis, RouteData, RouteSegment, VerdictLevel } from './types';
 
 // In-memory LRU-like cache for decoded 256x256 tile pixel buffers
@@ -227,19 +228,43 @@ export async function analyzeRouteWeather(
     return { chunk, url, px, py };
   });
 
-  // Load all required tiles concurrently
-  const uniqueUrls = Array.from(tileUrlSet);
-  const loadedEntries = await Promise.all(
-    uniqueUrls.map(async (u) => [u, await loadImagePixels(u)] as const)
+  // Prepare 5 evenly spaced points along the route for Open-Meteo blind-spot fusion (near LIVE only)
+  const useHybridOpenMeteo = frame.isLive || frame.offsetMinutes >= -10;
+  const sampleIndices = [0, 0.25, 0.5, 0.75, 1].map((t) =>
+    Math.min(coords.length - 1, Math.floor(t * (coords.length - 1)))
   );
+  const omSamplePoints = sampleIndices.map((idx) => ({
+    lat: coords[idx][0],
+    lng: coords[idx][1],
+  }));
+
+  // Load radar tiles + Open-Meteo batch concurrently
+  const uniqueUrls = Array.from(tileUrlSet);
+  const [loadedEntries, omPoints] = await Promise.all([
+    Promise.all(uniqueUrls.map(async (u) => [u, await loadImagePixels(u)] as const)),
+    useHybridOpenMeteo ? fetchRouteWeatherPoints(omSamplePoints) : Promise.resolve(null),
+  ]);
   const tileMap = new Map<string, ImageData | null>(loadedEntries);
 
   let maxDbz = 0;
   let rainSegments = 0;
   let heavySegments = 0;
+  let usedOpenMeteoBoost = false;
 
-  const segments: RouteSegment[] = sampleMeta.map(({ chunk, url, px, py }) => {
-    const dbz = sampleMaxDbzAroundPixel(tileMap.get(url) ?? null, px, py);
+  const segments: RouteSegment[] = sampleMeta.map(({ chunk, url, px, py }, segIdx) => {
+    const radarDbz = sampleMaxDbzAroundPixel(tileMap.get(url) ?? null, px, py);
+    let dbz = radarDbz;
+
+    if (omPoints && omPoints.length > 0) {
+      const progress = sampleMeta.length > 1 ? segIdx / (sampleMeta.length - 1) : 0;
+      const omIdx = Math.min(omPoints.length - 1, Math.round(progress * (omPoints.length - 1)));
+      const omDbz = omPoints[omIdx]?.dbz ?? 0;
+      if (omDbz > radarDbz) {
+        dbz = omDbz;
+        usedOpenMeteoBoost = true;
+      }
+    }
+
     const level = dbzToVerdictLevel(dbz);
     if (dbz > maxDbz) maxDbz = dbz;
     if (level !== 'clear') rainSegments++;
@@ -281,12 +306,12 @@ export async function analyzeRouteWeather(
     voiceText = `Perhatian untuk rute menuju ${route.destinationLabel}, jarak ${distanceKm} kilometer, estimasi ${durationMin} menit. Terpantau gerimis ringan dengan puncak ${maxDbz} desibel di sekitar ${rainPercent} persen jalur pada ${timeLabel}. Tetap sedia jas hujan.`;
   } else if (verdict === 'moderate') {
     headline = 'Hujan Sedang';
-    summary = `Hujan sedang (${maxDbz} dBZ) melintasi ${rainPercent}% rute pada ${timeLabel}. Disarankan pakai jas hujan atau cek slider +20 mnt.`;
+    summary = `Hujan sedang (${maxDbz} dBZ) melintasi ${rainPercent}% rute pada ${timeLabel}. Disarankan pakai jas hujan atau cek pergerakan awan.`;
     voiceText = `Waspada hujan sedang menuju ${route.destinationLabel}. Puncak intensitas ${maxDbz} desibel mengenai ${rainPercent} persen rute pada ${timeLabel}. Gunakan jas hujan atau pertimbangkan tunda keberangkatan.`;
   } else if (verdict === 'heavy') {
     headline = 'Hujan Lebat — Waspada!';
     summary = `Terdeteksi sel hujan lebat (${maxDbz} dBZ) di ${rainPercent}% jalur pada ${timeLabel}. Sebaiknya tunda perjalanan atau cari rute alternatif.`;
-    voiceText = `Peringatan hujan lebat di jalur menuju ${route.destinationLabel}! Puncak radar mencapai ${maxDbz} desibel mengenai ${rainPercent} persen rute pada ${timeLabel}. Sangat disarankan menunda keberangkatan sampai radar mereda.`;
+    voiceText = `Peringatan hujan lebat di jalur menuju ${route.destinationLabel}! Puncak radar mencapai ${maxDbz} desibel mengenai ${rainPercent} persen rute pada ${timeLabel}. Sangat disarankan menunda keberangkatan sampai hujan mereda.`;
   }
 
   return {
@@ -300,5 +325,6 @@ export async function analyzeRouteWeather(
     durationMin,
     segments,
     sampledFrameTime: frame.time,
+    dataSource: usedOpenMeteoBoost ? 'hybrid' : 'radar',
   };
 }

@@ -11,7 +11,7 @@ Dokumen ini adalah *Single Source of Context* untuk proyek **RadarOTW**.
 - **Vercel Production URL**: `https://radar-otw.vercel.app`
 - **Google Drive Folder**: `RadarOTW` (`https://drive.google.com/drive/folders/1i-hwx37vgHy8wEZRUJsvgT_OYl3s-4ca`).
 - **Stack**: Next.js 16 (App Router + TypeScript), Vanilla CSS (Dark Glassmorphism ala Windy.com), Leaflet + OpenStreetMap Dark Filter (tanpa API key), Lucide Icons, Supabase JS (`schema: 'weather'`).
-- **Biaya Operasional**: **Rp 0 / Free-Tier Only** (RainViewer API `maxNativeZoom: 7`, BMKG Open Data Nowcast, OSRM, Nominatim, OpenStreetMap Dark, Web Speech API `id-ID`, Supabase Free Tier, Vercel Hobby).
+- **Biaya Operasional**: **Rp 0 / Free-Tier Only** (RainViewer API `maxNativeZoom: 7`, Open-Meteo Live Weather, BMKG Open Data Nowcast, OSRM, Nominatim, OpenStreetMap Dark, Web Speech API `id-ID`, Supabase Free Tier, Vercel Hobby).
 - **Status Fase 1**:
   - [x] Inisialisasi Next.js App Router + TypeScript + PWA (`manifest.json`, `sw.js`, ikon `192x192` & `512x512`, Web Share Target `/share-target`).
   - [x] Skema Database Supabase terisolasi `weather` di `iiweqtszqlbzmtxkewdo` (`weather.bookmarks`, `weather.rain_logs`, RLS, PostgREST exposed, `pg_cron` + `pg_net` aktif, terverifikasi `200 OK` live).

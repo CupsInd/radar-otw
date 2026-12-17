@@ -49,6 +49,7 @@ export interface RouteAnalysis {
   durationMin: number;
   segments: RouteSegment[];
   sampledFrameTime: number;
+  dataSource: 'radar' | 'hybrid';
 }
 
 export interface BookmarkItem {

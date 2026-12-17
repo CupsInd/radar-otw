@@ -96,7 +96,9 @@ export default function VerdictCard({
                 {isAnalyzing && !analysis ? 'Membaca piksel radar...' : analysis?.headline || 'Menganalisis...'}
               </strong>
               {analysis && (
-                <span className="verdict-dbz-pill">{analysis.maxDbz} dBZ</span>
+                <span className="verdict-dbz-pill">
+                  {analysis.maxDbz} dBZ{analysis.dataSource === 'hybrid' ? ' · Hybrid' : ''}
+                </span>
               )}
             </div>
             <span className="verdict-dest">Ke {route.destinationLabel}</span>

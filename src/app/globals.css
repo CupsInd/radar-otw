@@ -678,6 +678,26 @@ body {
   border-color: rgba(239, 68, 68, 0.45);
 }
 
+.bmkg-radar-shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 34px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.14);
+  color: #bae6fd;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bmkg-radar-shortcut:hover {
+  background: rgba(56, 189, 248, 0.22);
+}
+
 .bmkg-item {
   padding: 9px 10px;
   border-radius: 10px;
