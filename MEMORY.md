@@ -6,14 +6,20 @@ Dokumen ini adalah *Single Source of Context* untuk proyek **RadarOTW**.
 
 ## 1. Ringkasan Proyek & Status Fase 1
 - **Nama Aplikasi**: RadarOTW — Asisten Cuaca & Rute Perjalanan (Mobile-First PWA, Dark Mode).
+- **Repository GitHub**: `https://github.com/CupsInd/radar-otw` (branch `main`).
+- **Vercel Project**: `radar-otw` (`prj_Zj8uHTInzBxSEOfg1HbZeMZLCpwp`, Team `CupsInd` / `team_sSs5abvAX79sAYDSwoCeOMj6`).
+- **Vercel Production URL**: `https://radar-otw.vercel.app`
+- **Google Drive Folder**: `RadarOTW` (`https://drive.google.com/drive/folders/1i-hwx37vgHy8wEZRUJsvgT_OYl3s-4ca`).
 - **Stack**: Next.js 16 (App Router + TypeScript), Vanilla CSS (Dark Glassmorphism ala Windy.com), Leaflet + CartoDB Dark Matter, Lucide Icons, Supabase JS (`schema: 'weather'`).
 - **Biaya Operasional**: **Rp 0 / Free-Tier Only** (RainViewer API, BMKG Open Data Nowcast, OSRM, Nominatim, CartoDB Dark, Web Speech API `id-ID`, Supabase Free Tier, Vercel Hobby).
 - **Status Fase 1**:
   - [x] Inisialisasi Next.js App Router + TypeScript + PWA (`manifest.json`, `sw.js`, ikon `192x192` & `512x512`, Web Share Target `/share-target`).
-  - [x] Skema Database Supabase terisolasi `weather` (`supabase/weather_schema.sql`) + Edge Function smart polling (`supabase/functions/poll-radar/index.ts`).
+  - [x] Skema Database Supabase terisolasi `weather` di `iiweqtszqlbzmtxkewdo` (`weather.bookmarks`, `weather.rain_logs`, RLS, PostgREST exposed, `pg_cron` + `pg_net` aktif, terverifikasi `200 OK` live).
   - [x] Aplikasi web lengkap: Peta terpadu Dark Mode, RainViewer LIVE + Nowcast +30 mnt, Timeline Slider gaya Windy.com (Play/Pause, kapsul kuning mengambang, titik LIVE, legenda dBZ tipis), Badge `Scan: HH:MM WIB — X mnt lalu` + auto-refresh tiap 1 menit, Bookmark dinamis (`hit_count` auto-rank + pin/hapus), 3 cara cek rute baru (ketik alamat/paste link Google Maps, tap/tahan peta → "Cek Jalur ke Sini", Web Share Target PWA), RGBA → dBZ pixel reader, Verdict Card + rute berwarna per segmen + Voice Briefing `id-ID`.
-  - [ ] Eksekusi SQL `supabase/weather_schema.sql` & deploy Edge Function `poll-radar` di Supabase `iiweqtszqlbzmtxkewdo` (butuh akses Supabase Dashboard / CLI token).
-  - [ ] Deploy Production ke Vercel & set env `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` (menunggu `VERCEL_TOKEN` & `NEXT_PUBLIC_SUPABASE_ANON_KEY`).
+  - [x] Push source code ke GitHub (`https://github.com/CupsInd/radar-otw`).
+  - [x] Proyek Vercel `radar-otw` dibuat + Environment Variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`) terpasang untuk Production, Preview, dan Development.
+  - [ ] Hubungkan proyek Vercel `radar-otw` ke repo GitHub `CupsInd/radar-otw` (1 klik di Vercel Dashboard → Settings → Git) agar auto-deploy langsung ke `https://radar-otw.vercel.app`.
+  - [ ] (Opsional) Deploy Edge Function `supabase/functions/poll-radar/index.ts` untuk smart polling histori 24/7.
 
 ---
 
@@ -28,7 +34,7 @@ Dokumen ini adalah *Single Source of Context* untuk proyek **RadarOTW**.
 
 ---
 
-## 3. Struktur Folder (`/home/antigravity/radar-otw`)
+## 3. Struktur Folder (`CupsInd/radar-otw`)
 ```text
 radar-otw/
 ├── MEMORY.md
@@ -68,13 +74,9 @@ radar-otw/
 
 ---
 
-## 4. Langkah Lanjut (Manual / Setelah Kredensial Tersedia)
-1. **Supabase (`weather` schema)**:
-   - Buka SQL Editor di `https://supabase.com/dashboard/project/iiweqtszqlbzmtxkewdo/sql`.
-   - Jalankan seluruh isi `supabase/weather_schema.sql` (membuat schema `weather`, tabel `bookmarks` & `rain_logs`, RLS, ekspos schema ke PostgREST, dan jadwal `pg_cron` 5 menit).
-   - Deploy Edge Function smart polling: `supabase functions deploy poll-radar --no-verify-jwt --project-ref iiweqtszqlbzmtxkewdo`.
-2. **Vercel Deployment**:
-   - Set environment variables:
-     - `NEXT_PUBLIC_SUPABASE_URL=https://iiweqtszqlbzmtxkewdo.supabase.co`
-     - `NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon_key>`
-   - Deploy ke proyek `radar-otw` (`vercel --prod`).
+## 4. Langkah Akhir untuk Live 100%
+1. **Trigger Auto-Deploy Vercel (1 klik):**
+   - Buka **Vercel Dashboard → `radar-otw` → Settings → Git → Connect Git Repository → pilih `CupsInd/radar-otw`** (atau jalankan `vercel link --project radar-otw --yes && vercel --prod` dari AGY lokal).
+   - Setiap `git push` ke `CupsInd/radar-otw` selanjutnya akan langsung auto-deploy ke `https://radar-otw.vercel.app`.
+2. **Opsional — Smart Polling 24/7 Edge Function:**
+   - Jalankan di lokal: `supabase functions deploy poll-radar --no-verify-jwt --project-ref iiweqtszqlbzmtxkewdo`.
